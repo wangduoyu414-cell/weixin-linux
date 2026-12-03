@@ -1,0 +1,13 @@
+[Unit]
+Description=Openbox window manager on :99
+Requires=wx-xvfb.service
+After=wx-xvfb.service
+
+[Service]
+Environment=DISPLAY=:99
+ExecStart=/usr/bin/openbox
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

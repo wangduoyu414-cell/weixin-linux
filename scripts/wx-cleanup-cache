@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+DATA_ROOT="${CHATLOG_WECHAT_DATA_ROOT:-/root/xwechat_files}"
+
+# Only prune old media caches under msg/attach, msg/video, cache; NEVER touch db_storage or /opt/wx-archive/archive.sqlite
+for WX_DIR in "$DATA_ROOT"/*; do
+  [ -d "$WX_DIR/db_storage" ] || continue
+  for sub in "msg/video" "msg/attach" "cache"; do
+    target="$WX_DIR/$sub"
+    if [ -d "$target" ]; then
+      find "$target" -type f -mtime +30 -size +500k -delete 2>/dev/null || true
+    fi
+  done
+done
+
+# Keep /opt/wx-archive/media-cache under 4GB (LRU by mtime)
+CACHE_DIR="${WX_MEDIA_CACHE_DIR:-/opt/wx-archive/media-cache}"
+if [ -d "$CACHE_DIR" ]; then
+  MAX_KB=$((4 * 1024 * 1024))
+  CUR_KB=$(du -sk "$CACHE_DIR" | awk '{print $1}')
+  if [ "$CUR_KB" -gt "$MAX_KB" ]; then
+    find "$CACHE_DIR" -type f -printf "%T@ %p\n" | sort -n | awk '{print $2}' | while read -r f; do
+      rm -f "$f"
+      CUR_KB=$(du -sk "$CACHE_DIR" | awk '{print $1}')
+      [ "$CUR_KB" -le "$MAX_KB" ] && break
+    done
+  fi
+fi

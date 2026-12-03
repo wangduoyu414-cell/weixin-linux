@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeChat Archive Hub</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --accent:#16a34a;--accent-soft:#dcfce7;--danger:#dc2626;--danger-soft:#fee2e2;
+  --warn:#d97706;--warn-soft:#fef3c7;--blue:#2563eb;--blue-soft:#dbeafe;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;font-size:14px;line-height:1.5}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.dot{width:10px;height:10px;border-radius:50%;background:#94a3b8}
+.dot.ok{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid transparent;background:transparent;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--muted);font-weight:500}
+.tab:hover{background:#f1f5f9;color:var(--ink)}
+.tab.active{background:var(--ink);color:#fff}
+main{padding:18px 0 40px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:700;margin-top:4px}
+.stat .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=text],input[type=password],input[type=number],select{
+  padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;background:#fff;color:var(--ink);outline:none
+}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;cursor:pointer;font-weight:500}
+.btn:hover{background:#f8fafc}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{opacity:.92}
+.btn.danger{color:var(--danger);border-color:#fecaca;background:#fff}
+.btn.danger:hover{background:var(--danger-soft)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:500;gap:4px}
+.pill.ok{background:var(--accent-soft);color:#15803d}
+.pill.bad{background:var(--danger-soft);color:#b91c1c}
+.pill.warn{background:var(--warn-soft);color:#b45309}
+.pill.blue{background:var(--blue-soft);color:#1d4ed8}
+.pill.gray{background:#f1f5f9;color:#475569}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tr:hover td{background:#fafbfc}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:4px 9px;font-size:12px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on-auto{background:var(--accent-soft);color:#15803d;font-weight:600}
+.seg button.on-black{background:var(--danger-soft);color:#b91c1c;font-weight:600}
+.seg button.on-force{background:var(--blue-soft);color:#1d4ed8;font-weight:600}
+.msg-list{display:flex;flex-direction:column;gap:8px}
+.msg{border:1px solid #eef2f6;border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.msg:hover{border-color:#cbd5e1;background:#fafcff}
+.msg-head{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.msg-room{font-weight:600;color:var(--ink)}
+.msg-body{margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media(max-width:860px){.two-col{grid-template-columns:1fr}}
+.live-wrap{display:flex;flex-direction:column;align-items:center}
+.live-img{max-width:100%;max-height:68vh;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:#000}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;overflow:auto;font-size:12.5px;margin:8px 0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);font-weight:500}
+.panel{display:none}.panel.active{display:block}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:780px;width:100%;max-height:84vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.modal-b{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg.hl{border:2px solid var(--blue);background:#eff6ff}
+.toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:99}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <span id="statusDot" class="dot"></span>
+      <span>WeChat Archive Hub</span>
+      <span id="statusBadge" class="pill gray">加载中</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="convs">会话与黑名单</button>
+      <button class="tab" data-tab="chats">聊天记录查阅</button>
+      <button class="tab" data-tab="ai">AI 模型与提炼</button>
+      <button class="tab" data-tab="live">微信实时窗 & AI接入</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid4">
+    <div class="stat"><div class="k">Agent 可见消息 / 总库</div><div class="v" id="sMsgs">-</div><div class="sub" id="sSpan">-</div></div>
+    <div class="stat"><div class="k">同步中会话</div><div class="v" id="sEnabled">-</div><div class="sub" id="sConvSub">-</div></div>
+    <div class="stat"><div class="k">已拉黑 / 折叠自动排除</div><div class="v" id="sExcl">-</div><div class="sub">折叠分组默认不入归档</div></div>
+    <div class="stat"><div class="k">微信内存 / 剩余磁盘</div><div class="v" id="sRes">-</div><div class="sub" id="sLastSync">-</div></div>
+  </div>
+
+  <!-- TAB 1: Conversations & Blacklist -->
+  <section id="panel-convs" class="panel active">
+    <div class="card">
+      <div class="toolbar">
+        <input id="cSearch" type="text" placeholder="搜索群名 / 联系人备注 / wxid..." style="flex:1;min-width:200px">
+        <select id="cType">
+          <option value="all">全部类型（不含公众号）</option>
+          <option value="group">群聊</option>
+          <option value="person">个人联系人</option>
+          <option value="openim">企微联系人</option>
+        </select>
+        <select id="cStatus">
+          <option value="all">全部状态</option>
+          <option value="enabled">正在同步给 Agent</option>
+          <option value="blacklisted">已拉黑</option>
+          <option value="folded">微信折叠分组</option>
+          <option value="excluded">全部已排除</option>
+        </select>
+        <button class="btn primary" onclick="triggerSync(1)">立即同步</button>
+        <button class="btn danger" onclick="purgeExcluded()">清理已排除旧消息</button>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>会话名称</th>
+              <th>类型与标记</th>
+              <th>当前状态</th>
+              <th>已归档</th>
+              <th>最后活跃</th>
+              <th>策略控制（点击即生效）</th>
+            </tr>
+          </thead>
+          <tbody id="convBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Chat Reader -->
+  <section id="panel-chats" class="panel">
+    <div class="card">
+      <div class="toolbar">
+        <input id="mQuery" type="text" placeholder="搜索聊天正文或转译内容..." style="flex:1;min-width:200px">
+        <input id="mRoom" type="text" placeholder="按群名/联系人过滤..." style="width:190px">
+        <select id="mDays">
+          <option value="0">不限时间</option>
+          <option value="1">最近 1 天</option>
+          <option value="3" selected>最近 3 天</option>
+          <option value="7">最近 7 天</option>
+          <option value="30">最近 30 天</option>
+        </select>
+        <label style="flex-direction:row;align-items:center;gap:6px;cursor:pointer">
+          <input id="mIncludeExcl" type="checkbox"> 含已排除会话
+        </label>
+        <button class="btn primary" onclick="loadMessages()">查询</button>
+      </div>
+      <div id="msgList" class="msg-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AI & Digests -->
+  <section id="panel-ai" class="panel">
+    <div class="card">
+      <h3 style="margin:0 0 10px">阿里云百炼 / OpenAI 兼容模型配置</h3>
+      <div class="form-grid">
+        <label>API Base URL
+          <input id="cfgBase" type="text" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1">
+        </label>
+        <label>API Key <span id="cfgKeyState" style="color:var(--accent)"></span>
+          <input id="cfgKey" type="password" placeholder="留空表示保持已存 Key 不变">
+        </label>
+        <label>图片/视频粗理解模型（当前实测可用 qwen3.7-flash）
+          <input id="cfgVision" type="text">
+        </label>
+        <label>语音转写模型（当前实测可用 qwen3-asr-flash）
+          <input id="cfgAsr" type="text">
+        </label>
+        <label>内容提炼文本模型（当前实测可用 qwen3.7-flash）
+          <input id="cfgText" type="text">
+        </label>
+        <label>每日多媒体转译上限
+          <input id="cfgLimit" type="number" min="0" max="5000">
+        </label>
+        <label>外网访问域名（可选，用于生成接入文档）
+          <input id="cfgPublic" type="text" placeholder="例如 https://wx.example.com">
+        </label>
+      </div>
+      <div class="toolbar" style="margin-top:14px;margin-bottom:0">
+        <button class="btn primary" onclick="saveSettings()">保存配置</button>
+        <button class="btn" onclick="testAI()">测试模型连通性</button>
+        <button class="btn" id="btnProcMedia" onclick="processMediaNow()">立即转译一批图片/语音/视频</button>
+        <span id="aiTestOut" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between">
+        <h3 style="margin:0">AI 内容提炼简报</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="dHours">
+            <option value="12">最近 12 小时</option>
+            <option value="24" selected>最近 24 小时</option>
+            <option value="72">最近 3 天</option>
+          </select>
+          <button class="btn primary" id="btnRunDigest" onclick="runDigest()">立即提炼非黑名单重点</button>
+        </div>
+      </div>
+      <div id="digestList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Live WeChat & Agent Access -->
+  <section id="panel-live" class="panel">
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin:0 0 10px">微信实时画面（直接点击画面任意位置操作）</h3>
+        <div class="live-wrap">
+          <img id="liveImg" class="live-img" src="/full.png" alt="WeChat Live">
+          <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+            <button class="btn primary" onclick="clickCoord(640,508)">点登录按钮</button>
+            <button class="btn" onclick="fetch('/refresh').then(()=>setTimeout(tickLive,400))">点二维码刷新</button>
+            <button class="btn" id="btnLiveMode" onclick="toggleLiveMode()">切换整屏视图</button>
+          </div>
+          <p id="liveTip" style="font-size:12.5px;color:var(--muted);margin:8px 0 0">等待刷新...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px">外部 Agent 快速接入（电脑 / 移动端）</h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">
+          任何外部 Agent 只需携带 Bearer Token 即可接入 MCP 或 REST API，或直接读取接入文档。
+        </div>
+        <label>API Bearer Token（点击复制）
+          <div style="display:flex;gap:8px">
+            <input id="authToken" type="text" readonly style="flex:1;font-family:monospace">
+            <button class="btn" onclick="copyText('authToken')">复制</button>
+          </div>
+        </label>
+        <label style="margin-top:10px">外网网页登录口令（通过外网域名访问网页时用）
+          <div style="display:flex;gap:8px">
+            <input id="authPw" type="text" readonly style="flex:1;font-family:monospace">
+            <button class="btn" onclick="copyText('authPw')">复制</button>
+          </div>
+        </label>
+        <div class="toolbar" style="margin-top:12px">
+          <a class="btn" href="/agent-guide.md" target="_blank">打开 agent-guide.md</a>
+          <a class="btn" href="/docs" target="_blank">打开 OpenAPI /docs</a>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:8px">Remote MCP 配置示例：</div>
+        <pre id="mcpSnippet"></pre>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:8px">最近同步记录：</div>
+        <div id="syncLogs" style="font-size:12px;color:var(--muted);font-family:monospace"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Context Modal -->
+<div id="ctxModal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-h">
+      <span id="ctxTitle">上下文</span>
+      <button class="btn sm" onclick="closeModal()">关闭</button>
+    </div>
+    <div id="ctxBody" class="modal-b"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display='none',2600);}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  $('panel-'+b.dataset.tab).classList.add('active');
+  if(b.dataset.tab==='chats') loadMessages();
+  if(b.dataset.tab==='ai') { loadSettings(); loadDigests(); }
+  if(b.dataset.tab==='live') { loadAuthInfo(); tickLive(); }
+}));
+
+async function api(url, opts={}){
+  const r = await fetch(url, opts);
+  const txt = await r.text();
+  let data; try{data=JSON.parse(txt);}catch{data={detail:txt};}
+  if(!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+
+async function loadStatus(){
+  try{
+    const s = await api('/api/status');
+    const wx = s.wechat, ar = s.archive, cs = s.conversations;
+    $('sMsgs').textContent = `${ar.agent_visible_messages} / ${ar.total_messages}`;
+    $('sSpan').textContent = `${ar.time_start} → ${ar.time_end}`;
+    $('sEnabled').textContent = `${cs.sync_enabled} 个`;
+    $('sConvSub').textContent = `群聊 ${cs.groups} · 个人/企微 ${cs.persons}`;
+    $('sExcl').textContent = `${cs.blacklisted} / ${cs.folded_excluded}`;
+    $('sRes').textContent = `${wx.memory_mb} MB / ${wx.disk_free_gb} GB`;
+    const last = (s.recent_syncs||[])[0];
+    $('sLastSync').textContent = last ? `最近同步 ${last.started_time} (+${last.inserted_count}, ${last.elapsed_s}s)` : '暂无同步记录';
+    const dot = $('statusDot'), badge = $('statusBadge');
+    if(wx.active && wx.likely_logged_in){
+      dot.className='dot ok'; badge.className='pill ok'; badge.textContent='微信在线 · 采集中';
+    }else if(wx.active){
+      dot.className='dot warn'; badge.className='pill warn'; badge.textContent='微信待登录（去实时窗点登录）';
+    }else{
+      dot.className='dot'; badge.className='pill bad'; badge.textContent='微信未运行';
+    }
+    $('syncLogs').innerHTML = (s.recent_syncs||[]).map(x=>
+      `${x.started_time} | ${x.trigger.padEnd(11)} | d=${x.lookback_days} | exp=${x.exported_count} +${x.inserted_count} | ${x.elapsed_s}s | ${x.ok?'OK':'ERR'}`
+    ).join('<br>');
+  }catch(e){ toast('状态加载失败: '+e.message); }
+}
+
+async function loadConversations(){
+  const q = encodeURIComponent($('cSearch').value.trim());
+  const t = $('cType').value, st = $('cStatus').value;
+  try{
+    const d = await api(`/api/conversations?type=${t}&status=${st}&q=${q}`);
+    const typeMap = {group:'群聊',person:'个人',openim:'企微',official:'公众号',system:'系统'};
+    $('convBody').innerHTML = d.items.map(x=>{
+      const tags = [`<span class="pill gray">${typeMap[x.conv_type]||x.conv_type}</span>`];
+      if(x.is_folded) tags.push('<span class="pill warn">折叠分组</span>');
+      if(x.is_pinned) tags.push('<span class="pill blue">置顶</span>');
+      const statePill = x.sync_enabled
+        ? '<span class="pill ok">同步给 Agent</span>'
+        : (x.policy==='blacklist' ? '<span class="pill bad">已拉黑</span>' : '<span class="pill warn">折叠默认排除</span>');
+      return `<tr>
+        <td><div style="font-weight:600">${esc(x.display_name)}</div><div style="font-size:11.5px;color:var(--muted)">${esc(x.conversation_id)}</div></td>
+        <td>${tags.join(' ')}</td>
+        <td>${statePill}</td>
+        <td>${x.msg_count}</td>
+        <td style="font-size:12px;color:var(--muted)">${esc(x.last_time)}</td>
+        <td>
+          <div class="seg">
+            <button class="${x.policy==='auto'?'on-auto':''}" onclick="setPolicy('${esc(x.conversation_id)}','auto')">自动</button>
+            <button class="${x.policy==='blacklist'?'on-black':''}" onclick="setPolicy('${esc(x.conversation_id)}','blacklist')">拉黑</button>
+            <button class="${x.policy==='force_include'?'on-force':''}" onclick="setPolicy('${esc(x.conversation_id)}','force_include')">强制纳入</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">无匹配会话</td></tr>';
+  }catch(e){ toast(e.message); }
+}
+
+async function setPolicy(cid, policy){
+  try{
+    await api(`/api/conversations/${encodeURIComponent(cid)}/policy`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({policy})
+    });
+    toast('策略已更新');
+    loadConversations(); loadStatus();
+  }catch(e){ toast(e.message); }
+}
+
+async function triggerSync(days){
+  toast('正在只读同步...');
+  try{
+    const r = await api('/api/sync', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days})});
+    toast(`同步完成：新增 ${r.inserted} 条（过滤跳过 ${r.skipped_filtered} 条）`);
+    loadStatus(); loadConversations();
+  }catch(e){ toast('同步失败: '+e.message); }
+}
+
+async function purgeExcluded(){
+  if(!confirm('确认删除所有已拉黑/已折叠排除会话的旧归档消息？（不会影响微信原数据）')) return;
+  try{
+    const r = await api('/api/purge-excluded', {method:'POST'});
+    toast(`已清理 ${r.deleted} 条，剩余 ${r.remaining} 条`);
+    loadStatus(); loadConversations();
+  }catch(e){ toast(e.message); }
+}
+
+async function loadMessages(){
+  const q = encodeURIComponent($('mQuery').value.trim());
+  const room = encodeURIComponent($('mRoom').value.trim());
+  const days = $('mDays').value;
+  const inc = $('mIncludeExcl').checked;
+  try{
+    const d = await api(`/api/messages/search?q=${q}&room=${room}&days=${days}&limit=80&include_excluded=${inc}`);
+    $('msgList').innerHTML = d.items.map(m=>{
+      let mediaBtn = '';
+      if(m.media_id){
+        if(m.media_type==='voice'){
+          mediaBtn = `<audio controls preload="none" src="${esc(m.media_url)}" onclick="event.stopPropagation()" style="height:28px;margin-top:6px"></audio>`;
+        }else if(m.media_type==='image'){
+          mediaBtn = `<div style="margin-top:6px"><a class="btn sm" href="${esc(m.media_url)}" target="_blank" onclick="event.stopPropagation()">查看原图</a></div>`;
+        }else if(m.media_type==='video'){
+          mediaBtn = `<div style="margin-top:6px"><a class="btn sm" href="${esc(m.media_url)}" target="_blank" onclick="event.stopPropagation()">查看原视频/封面</a></div>`;
+        }
+      }
+      return `
+      <div class="msg" onclick="openContext('${esc(m.dedup_key)}')">
+        <div class="msg-head">
+          <span class="msg-room">${esc(m.chat_room)}</span>
+          <span>${esc(m.sender||'(未知)')}</span>
+          <span>${esc(m.time)}</span>
+          ${m.media_type?`<span class="pill blue">${esc(m.media_type)}</span>`:''}
+          ${m.media_transcript?'<span class="pill ok">已转译</span>':''}
+        </div>
+        <div class="msg-body">${esc(m.text)}</div>
+        ${mediaBtn}
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);text-align:center;padding:24px">没有匹配的聊天记录</div>';
+  }catch(e){ toast(e.message); }
+}
+
+async function openContext(key){
+  try{
+    const d = await api(`/api/messages/context?dedup_key=${encodeURIComponent(key)}&before=15&after=15`);
+    $('ctxTitle').textContent = `上下文 · ${d.chat_room}`;
+    $('ctxBody').innerHTML = d.messages.map(m=>`
+      <div class="msg ${m.dedup_key===d.target_key?'hl':''}">
+        <div class="msg-head"><b>${esc(m.sender)}</b><span>${esc(m.time)}</span></div>
+        <div class="msg-body">${esc(m.text)}</div>
+      </div>`).join('');
+    $('ctxModal').classList.add('open');
+  }catch(e){ toast(e.message); }
+}
+function closeModal(){ $('ctxModal').classList.remove('open'); }
+
+async function loadSettings(){
+  try{
+    const s = await api('/api/settings');
+    $('cfgBase').value = s.api_base_url||'';
+    $('cfgVision').value = s.vision_model||'';
+    $('cfgAsr').value = s.asr_model||'';
+    $('cfgText').value = s.text_model||'';
+    $('cfgLimit').value = s.daily_media_limit||'200';
+    $('cfgPublic').value = s.public_base_url||'';
+    $('cfgKey').value = '';
+    $('cfgKeyState').textContent = s.api_key_set ? `(已保存: ${s.api_key_preview})` : '(未配置)';
+  }catch(e){ toast(e.message); }
+}
+
+async function saveSettings(){
+  try{
+    await api('/api/settings', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        api_base_url: $('cfgBase').value.trim(),
+        api_key: $('cfgKey').value.trim(),
+        vision_model: $('cfgVision').value.trim(),
+        asr_model: $('cfgAsr').value.trim(),
+        text_model: $('cfgText').value.trim(),
+        daily_media_limit: String($('cfgLimit').value||'200'),
+        public_base_url: $('cfgPublic').value.trim(),
+      })
+    });
+    toast('模型配置已保存');
+    loadSettings();
+  }catch(e){ toast(e.message); }
+}
+
+async function testAI(){
+  $('aiTestOut').textContent = '测试中...';
+  try{
+    const r = await api('/api/ai/test', {method:'POST'});
+    $('aiTestOut').textContent = `连通成功 (${r.model}) → ${r.reply}`;
+  }catch(e){ $('aiTestOut').textContent = e.message; }
+}
+
+async function processMediaNow(){
+  const btn = $('btnProcMedia'); btn.disabled = true; btn.textContent = '转译中...';
+  try{
+    const r = await api('/api/media/process', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({limit:15, days:7})});
+    toast(`转译完成：处理 ${r.processed} 条（图 ${r.image||0} / 语 ${r.voice||0} / 视 ${r.video||0}）`);
+    loadStatus();
+  }catch(e){ toast('转译失败: '+e.message); }
+  finally{ btn.disabled=false; btn.textContent='立即转译一批图片/语音/视频'; }
+}
+
+async function loadDigests(){
+  try{
+    const d = await api('/api/digests?limit=10');
+    $('digestList').innerHTML = d.items.map(x=>`
+      <div class="msg" style="cursor:default;margin-bottom:10px">
+        <div class="msg-head">
+          <span class="pill blue">${esc(x.scope)}</span>
+          <span>最近 ${x.period_hours}h · ${x.message_count} 条消息</span>
+          <span>${esc(x.model)}</span>
+          <span>${esc(x.created_time)}</span>
+        </div>
+        <div class="msg-body" style="margin-top:8px">${esc(x.summary_md)}</div>
+      </div>`).join('') || '<div style="color:var(--muted);padding:12px 0">暂无提炼记录，填好 API Key 后点右上角即可生成。</div>';
+  }catch(e){}
+}
+
+async function runDigest(){
+  const btn = $('btnRunDigest'); btn.disabled = true; btn.textContent = '提炼中...';
+  try{
+    const r = await api('/api/digests/run', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({hours:Number($('dHours').value)})
+    });
+    if(r.ok){ toast(`提炼完成（基于 ${r.message_count} 条消息）`); loadDigests(); }
+    else toast(r.error||'提炼失败');
+  }catch(e){ toast(e.message); }
+  finally{ btn.disabled=false; btn.textContent='立即提炼非黑名单重点'; }
+}
+
+async function loadAuthInfo(){
+  try{
+    const a = await api('/api/auth-info');
+    $('authToken').value = a.api_token;
+    $('authPw').value = a.web_password;
+    $('mcpSnippet').textContent = JSON.stringify({
+      mcpServers: {
+        "wechat-archive": {
+          url: a.mcp_url,
+          headers: { Authorization: "Bearer " + a.api_token }
+        }
+      }
+    }, null, 2);
+  }catch(e){}
+}
+
+function copyText(id){ navigator.clipboard.writeText($(id).value).then(()=>toast('已复制')); }
+
+// Live WeChat clickable console
+let liveMode = 'full', liveBusy = false, liveN = 0;
+function tickLive(){
+  if(!$('panel-live').classList.contains('active') || liveBusy) return;
+  liveBusy = true;
+  const next = new Image();
+  next.onload = ()=>{
+    $('liveImg').src = next.src; liveN++;
+    $('liveTip').textContent = `实时画面已更新 ${liveN} 次 · ${new Date().toLocaleTimeString('zh-CN')}（${liveMode==='screen'?'整屏':'登录窗'}）`;
+    liveBusy = false;
+  };
+  next.onerror = ()=>{ $('liveTip').textContent='画面获取失败'; liveBusy=false; };
+  next.src = (liveMode==='screen'?'/screen.png':'/full.png') + '?t=' + Date.now();
+}
+function toggleLiveMode(){
+  liveMode = liveMode==='screen'?'full':'screen';
+  $('btnLiveMode').textContent = liveMode==='screen'?'切换登录窗视图':'切换整屏视图';
+  tickLive();
+}
+async function clickCoord(x,y){
+  $('liveTip').textContent = `已点击 (${x}, ${y})...`;
+  try{ await fetch(`/click?x=${x}&y=${y}&t=${Date.now()}`); }catch{}
+  setTimeout(tickLive, 400);
+}
+$('liveImg').addEventListener('click', e=>{
+  const rect = e.target.getBoundingClientRect();
+  const rx = (e.clientX - rect.left)/rect.width, ry = (e.clientY - rect.top)/rect.height;
+  const x = liveMode==='screen' ? Math.round(rx*1280) : Math.round(494 + rx*292);
+  const y = liveMode==='screen' ? Math.round(ry*800) : Math.round(202 + ry*396);
+  clickCoord(x, y);
+});
+setInterval(tickLive, 1800);
+
+$('cSearch').addEventListener('input', ()=>{ clearTimeout(window._ct); window._ct=setTimeout(loadConversations,200); });
+$('cType').addEventListener('change', loadConversations);
+$('cStatus').addEventListener('change', loadConversations);
+$('mQuery').addEventListener('keydown', e=>{ if(e.key==='Enter') loadMessages(); });
+
+loadStatus();
+loadConversations();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>

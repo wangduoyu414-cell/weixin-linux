@@ -1,0 +1,14 @@
+[Unit]
+Description=WeChat Linux inotify read-only SQLite archiver (v2)
+After=network-online.target wx-app.service
+
+[Service]
+Type=simple
+ExecStart=/opt/wx-archive/venv/bin/python3 /opt/wx-archive/archiver.py --days 1 --daily-days 7 --debounce 180 --fallback 1800
+Restart=on-failure
+RestartSec=10
+MemoryHigh=250M
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

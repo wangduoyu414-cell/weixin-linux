@@ -1,0 +1,17 @@
+[Unit]
+Description=WeChat Archive Hub (Web Console + REST API + Remote MCP + Live Screen)
+After=network-online.target wx-xvfb.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/wx-archive
+Environment=DISPLAY=:99
+Environment=HOME=/root
+ExecStart=/opt/wx-archive/venv/bin/uvicorn server:app --host 127.0.0.1 --port 8799 --log-level warning
+Restart=on-failure
+RestartSec=3
+MemoryHigh=250M
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

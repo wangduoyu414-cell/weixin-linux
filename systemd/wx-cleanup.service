@@ -1,0 +1,5 @@
+[Unit]
+Description=Prune old WeChat media cache to protect VPS disk
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wx-cleanup-cache

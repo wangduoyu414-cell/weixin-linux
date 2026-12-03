@@ -1,0 +1,10 @@
+[Unit]
+Description=Xvfb virtual display :99
+
+[Service]
+ExecStart=/usr/bin/Xvfb :99 -screen 0 1280x800x24 -nolisten tcp
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

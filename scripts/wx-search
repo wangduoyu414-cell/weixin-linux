@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+import argparse
+import os
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timezone, timedelta
+
+DB_PATH = "/opt/wx-archive/archive.sqlite"
+TZ_CN = timezone(timedelta(hours=8))
+
+
+def fmt_ts(ts: float) -> str:
+    if not ts:
+        return "-"
+    return datetime.fromtimestamp(ts, TZ_CN).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def show_stats(conn: sqlite3.Connection) -> None:
+    total = conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+    rooms = conn.execute("SELECT COUNT(DISTINCT conversation_id) FROM messages").fetchone()[0]
+    min_ts, max_ts = conn.execute("SELECT MIN(ts), MAX(ts) FROM messages").fetchone()
+    db_mb = os.path.getsize(DB_PATH) / (1024 * 1024)
+    print(f"Archive DB : {DB_PATH} ({db_mb:.2f} MB)")
+    print(f"Messages   : {total}  |  Conversations: {rooms}")
+    print(f"Time Span  : {fmt_ts(min_ts)}  ->  {fmt_ts(max_ts)} (UTC+8)")
+    print("\nTop 10 Active Conversations:")
+    for room, conv, cnt, last_ts in conn.execute(
+        """
+        SELECT COALESCE(NULLIF(chat_room,''), conversation_id), conversation_id, COUNT(*), MAX(ts)
+        FROM messages GROUP BY conversation_id ORDER BY COUNT(*) DESC LIMIT 10
+        """
+    ):
+        print(f"  {cnt:5d} | {fmt_ts(last_ts)} | {room}")
+    print("\nRecent Sync Runs:")
+    for r in conn.execute(
+        "SELECT started_at, trigger, lookback_days, exported_count, inserted_count, elapsed_s, ok, error "
+        "FROM sync_runs ORDER BY id DESC LIMIT 5"
+    ):
+        status = "OK" if r[6] else f"ERR: {r[7]}"
+        print(f"  {fmt_ts(r[0])} | {r[1]:12s} | days={r[2]:4d} | exp={r[3]:5d} +{r[4]:<4d} | {r[5]:.1f}s | {status}")
+
+
+def print_rows(rows) -> None:
+    for ts, room, conv, sender, content in rows:
+        label = room or conv
+        one_line = (content or "").replace("\n", " / ")
+        if len(one_line) > 220:
+            one_line = one_line[:220] + "..."
+        print(f"[{fmt_ts(ts)}] [{label}] {sender}: {one_line}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Search local WeChat SQLite archive")
+    ap.add_argument("query", nargs="?", help="Keyword to search")
+    ap.add_argument("--stats", action="store_true", help="Show archive stats and sync health")
+    ap.add_argument("--recent", type=int, default=0, help="Show N most recent messages")
+    ap.add_argument("--room", type=str, default="", help="Filter by chat_room substring")
+    ap.add_argument("-n", "--limit", type=int, default=20, help="Max results")
+    ap.add_argument("--sync-now", action="store_true", help="Trigger immediate read-only sync")
+    args = ap.parse_args()
+
+    if args.sync_now:
+        sys.exit(subprocess.call(["/opt/wx-archive/venv/bin/python3", "/opt/wx-archive/archiver.py", "--once", "--days", "3"]))
+
+    if not os.path.isfile(DB_PATH):
+        print("Archive DB not initialized yet.", file=sys.stderr)
+        sys.exit(1)
+
+    conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    if args.stats:
+        show_stats(conn)
+        return
+    if args.recent > 0:
+        sql = "SELECT ts, chat_room, conversation_id, sender, content FROM messages"
+        params = []
+        if args.room:
+            sql += " WHERE chat_room LIKE ?"
+            params.append(f"%{args.room}%")
+        sql += " ORDER BY ts DESC LIMIT ?"
+        params.append(args.recent)
+        print_rows(conn.execute(sql, params).fetchall())
+        return
+    if args.query:
+        sql = "SELECT ts, chat_room, conversation_id, sender, content FROM messages WHERE content LIKE ?"
+        params = [f"%{args.query}%"]
+        if args.room:
+            sql += " AND chat_room LIKE ?"
+            params.append(f"%{args.room}%")
+        sql += " ORDER BY ts DESC LIMIT ?"
+        params.append(args.limit)
+        rows = conn.execute(sql, params).fetchall()
+        print(f"Found {len(rows)} matches (showing up to {args.limit}):")
+        print_rows(rows)
+        return
+    show_stats(conn)
+
+
+if __name__ == "__main__":
+    main()

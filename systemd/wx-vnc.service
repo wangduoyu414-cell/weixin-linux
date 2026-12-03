@@ -1,0 +1,13 @@
+[Unit]
+Description=x11vnc viewer for :99 (localhost only)
+Requires=wx-xvfb.service
+After=wx-xvfb.service
+
+[Service]
+Environment=DISPLAY=:99
+ExecStart=/usr/bin/x11vnc -display :99 -localhost -rfbport 5900 -forever -shared -nopw -quiet
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

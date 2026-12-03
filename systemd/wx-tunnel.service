@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloudflare Tunnel for WeChat Archive Hub (127.0.0.1:8799)
+After=network-online.target wx-hub.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/wx-cloudflared.env
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+Restart=always
+RestartSec=5
+MemoryHigh=100M
+MemoryMax=180M
+
+[Install]
+WantedBy=multi-user.target

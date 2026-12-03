@@ -1,0 +1,32 @@
+# Secrets, credentials, and personal data (NEVER commit)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.env
+.env
+auth.json
+media-cache/
+offline-bundle/
+
+# Binaries & build artifacts
+*.deb
+*.tar.gz
+*.png
+*.jpg
+*.jpeg
+*.mp3
+*.mp4
+*.wav
+*.pcm
+*.silk
+
+# Python & OS
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.DS_Store
